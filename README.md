@@ -49,6 +49,8 @@ flowchart LR
 - 文件打包：多个 CSV 自动打包为 ZIP。
 - 任务记录：记录每次生成的平台、SKU 数量、成功失败数量和结果。
 - Web 演示：提供 SKU 预览、平台选择、生成结果和任务历史页面。
+- 模板配置页面：维护平台模板主表，并可编辑模板字段明细。
+- 字段映射配置页面：维护产品中心值到三方仓值的映射关系，支持搜索、编辑和批量删除。
 
 ## 核心设计
 
@@ -171,13 +173,25 @@ http://localhost:8080
 4. 点击“生成模板”。
 5. 展示生成结果：每个平台一个 CSV，并提供 ZIP 下载。
 6. 打开任务记录，说明任务记录了成功失败数量和结果。
-7. 打开 `database/seed.sql`，说明字段配置如何影响导出列。
-8. 打开 `backend/app/core/strategies.py`，说明平台差异如何隔离。
+7. 切换到“模板配置”，说明平台模板和字段明细如何影响导出列。
+8. 切换到“字段映射配置”，说明 `category_YT` 这类映射代码如何把产品中心值转换为平台值。
+9. 打开 `database/seed.sql`，说明字段配置如何落库。
+10. 打开 `backend/app/core/strategies.py`，说明平台差异如何隔离。
 
 ## API 说明
 
 - `GET /api/health`：健康检查。
 - `GET /api/platforms`：获取启用平台模板。
+- `GET /api/config-options`：获取平台、解析类型和映射类型选项。
+- `GET /api/templates`：查询模板配置列表。
+- `POST /api/templates`：新增或修改模板配置。
+- `DELETE /api/templates/{template_id}`：删除模板配置。
+- `GET /api/templates/{template_id}/fields`：查询模板字段。
+- `POST /api/templates/{template_id}/fields`：保存模板字段。
+- `GET /api/mappings`：查询字段映射配置。
+- `POST /api/mappings`：新增或修改字段映射配置。
+- `DELETE /api/mappings/{mapping_id}`：删除字段映射配置。
+- `POST /api/mappings/batch-delete`：批量删除字段映射配置。
 - `GET /api/skus`：获取脱敏 SKU 示例数据。
 - `POST /api/generate`：按平台生成模板。
 - `GET /api/jobs`：获取最近生成任务。
@@ -247,11 +261,10 @@ docker compose down
 >
 > 对于平台差异，我没有把判断散落在生成流程里，而是用了策略模式。比如某个平台需要过滤配件 SKU，某个平台要把厘米转换成英寸，某个平台申报价有最低值，这些都放在对应平台策略中。这样主流程保持稳定，新增平台时优先加配置，必要时再加策略。
 >
-> 这个项目还补了可演示的 Web 页面和任务记录。面试时我可以现场选择多个平台，一键生成 CSV 和 ZIP，同时展示数据库配置如何影响导出结果。它体现的是我对业务变化、可维护性和扩展性的处理思路，而不是只写一个临时脚本。
+> 这个项目还补了可演示的 Web 页面、模板配置页面、字段映射配置页面和任务记录。面试时我可以现场维护字段配置或映射值，再选择多个平台一键生成 CSV 和 ZIP，同时展示数据库配置如何影响导出结果。它体现的是我对业务变化、可维护性和扩展性的处理思路，而不是只写一个临时脚本。
 
 ## 可继续扩展
 
-- 增加模板配置后台页面。
 - 支持上传 Excel/CSV 作为 SKU 数据源。
 - 支持 MySQL 数据库。
 - 增加字段校验报告。
