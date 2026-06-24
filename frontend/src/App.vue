@@ -47,14 +47,24 @@
 
               <el-col :span="16">
                 <el-card shadow="hover">
-                  <div slot="header">SKU 数据预览</div>
-                  <el-table :data="skus" border size="small" height="280">
-                    <el-table-column prop="sku" label="SKU" width="190"></el-table-column>
-                    <el-table-column prop="spu" label="SPU" width="130"></el-table-column>
-                    <el-table-column prop="goodsName" label="商品名称" min-width="220"></el-table-column>
-                    <el-table-column prop="productLineName" label="产品线" width="120"></el-table-column>
-                    <el-table-column prop="goodsCost" label="成本" width="90"></el-table-column>
-                    <el-table-column prop="isFitting" label="配件" width="80"></el-table-column>
+                  <div slot="header">
+                    <span>产品中心 SKU 源数据预览</span>
+                    <span class="header-tip">共展示 {{ skuColumns.length }} 个源字段</span>
+                  </div>
+                  <el-table :data="skus" border size="small" height="360">
+                    <el-table-column
+                      v-for="column in skuColumns"
+                      :key="column.prop"
+                      :prop="column.prop"
+                      :label="column.label"
+                      :width="column.width"
+                      :min-width="column.minWidth"
+                      show-overflow-tooltip
+                    >
+                      <template slot-scope="scope">
+                        {{ formatSkuValue(scope.row[column.prop]) }}
+                      </template>
+                    </el-table-column>
                   </el-table>
                 </el-card>
 
@@ -435,6 +445,27 @@ export default {
       platforms: [],
       selectedPlatforms: [],
       skus: [],
+      skuColumns: [
+        { prop: 'sku', label: 'SKU', width: 190 },
+        { prop: 'spu', label: 'SPU', width: 130 },
+        { prop: 'goodsName', label: '商品名称', minWidth: 260 },
+        { prop: 'goodsWidth', label: '宽(cm)', width: 90 },
+        { prop: 'goodsHeight', label: '高(cm)', width: 90 },
+        { prop: 'goodsLength', label: '长(cm)', width: 90 },
+        { prop: 'goodsWeight', label: '重量(kg)', width: 100 },
+        { prop: 'goodsCost', label: '成本', width: 90 },
+        { prop: 'isFitting', label: '是否配件', width: 90 },
+        { prop: 'brandName', label: '品牌', width: 120 },
+        { prop: 'specialProperty', label: '特殊属性', width: 130 },
+        { prop: 'productLineName', label: '产品线', width: 120 },
+        { prop: 'hsName', label: '中文品名', minWidth: 180 },
+        { prop: 'hsNameEn', label: '英文品名', minWidth: 220 },
+        { prop: 'hsMaterial', label: '材质', minWidth: 160 },
+        { prop: 'packageNum', label: '包装数量', width: 100 },
+        { prop: 'useTo', label: '用途', minWidth: 180 },
+        { prop: 'mainMuliSkuArr', label: '父料号成本', minWidth: 220 },
+        { prop: 'secMuliSkuArr', label: '子料号列表', minWidth: 160 },
+      ],
       jobs: [],
       result: null,
       generating: false,
@@ -479,6 +510,16 @@ export default {
   },
   methods: {
     downloadUrl,
+    formatSkuValue(value) {
+      if (Array.isArray(value)) {
+        return value.length ? value.join('、') : '-';
+      }
+      if (value && typeof value === 'object') {
+        const entries = Object.entries(value);
+        return entries.length ? entries.map(([key, val]) => `${key}: ${val}`).join('；') : '-';
+      }
+      return value === '' || value === null || value === undefined ? '-' : value;
+    },
     async loadData() {
       const [optionRes, platformRes, skuRes, jobRes] = await Promise.all([
         fetchConfigOptions(),
@@ -682,5 +723,11 @@ a {
 
 .danger-text {
   color: #f56c6c;
+}
+
+.header-tip {
+  margin-left: 12px;
+  color: #909399;
+  font-size: 13px;
 }
 </style>
